@@ -1,0 +1,41 @@
+# Sized for a single 16 GB node.
+prometheus:
+  prometheusSpec:
+    retention: 15d
+    resources:
+      requests: { cpu: 200m, memory: 1Gi }
+    # Pick up ServiceMonitors / PrometheusRules from every namespace, not only this release's.
+    serviceMonitorSelectorNilUsesHelmValues: false
+    ruleSelectorNilUsesHelmValues: false
+    storageSpec:
+      volumeClaimTemplate:
+        spec:
+          accessModes: [ReadWriteOnce]
+          resources:
+            requests: { storage: 20Gi }
+
+alertmanager:
+  alertmanagerSpec:
+    resources:
+      requests: { cpu: 10m, memory: 64Mi }
+
+grafana:
+  ingress:
+    enabled: true
+    ingressClassName: traefik
+    hosts: [grafana.example.com]   # TODO: your domain
+    annotations:
+      cert-manager.io/cluster-issuer: letsencrypt-prod
+    tls:
+      - secretName: grafana-tls
+        hosts: [grafana.example.com]
+  sidecar:
+    dashboards:
+      enabled: true
+      searchNamespace: ALL
+
+# k3s runs these inside the server process; their endpoints aren't scrapeable by default.
+kubeControllerManager: { enabled: false }
+kubeScheduler: { enabled: false }
+kubeProxy: { enabled: false }
+kubeEtcd: { enabled: false }

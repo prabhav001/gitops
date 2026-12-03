@@ -1,0 +1,8 @@
+image:
+  tag: ""   # set by CI to a git SHA via a reviewed PR
+
+ingress:
+  host: tickets.example.com   # TODO: your domain
+
+app:
+  replicas: 3

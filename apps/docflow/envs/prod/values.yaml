@@ -1,0 +1,8 @@
+image:
+  tag: ""   # set by CI to a git SHA via a reviewed PR
+
+ingress:
+  host: docflow.example.com   # TODO: your domain
+
+worker:
+  maxReplicas: 6   # one 16 GB node

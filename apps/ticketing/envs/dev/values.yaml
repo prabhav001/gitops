@@ -1,0 +1,8 @@
+image:
+  tag: ""   # bumped automatically by CI on every merge to main
+
+ingress:
+  host: dev.tickets.example.com   # TODO: your domain
+
+app:
+  replicas: 2

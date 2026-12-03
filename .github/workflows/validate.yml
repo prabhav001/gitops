@@ -1,0 +1,30 @@
+name: validate
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  yaml:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: yamllint
+        run: |
+          pip install --quiet yamllint
+          yamllint -d '{extends: relaxed, rules: {line-length: {max: 160}}}' .
+      - name: No plain Kubernetes Secrets
+        run: |
+          if grep -rlE '^kind:[[:space:]]*Secret[[:space:]]*$' --include='*.yaml' --include='*.yml' .; then
+            echo "::error::Commit secrets only as SealedSecret resources"
+            exit 1
+          fi
+      - name: Unpinned chart versions (warning until Phase 3)
+        run: |
+          if grep -rn 'targetRevision: "\*"' clusters/; then
+            echo "::warning::Some charts are not pinned yet"
+          fi

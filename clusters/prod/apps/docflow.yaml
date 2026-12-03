@@ -1,0 +1,31 @@
+# Chart from the app repo, values from this repo. CI bumps image.tag in
+# apps/docflow/envs/prod/values.yaml through a reviewed PR.
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: docflow
+  namespace: argocd
+  annotations:
+    argocd.argoproj.io/sync-wave: "10"
+spec:
+  project: default
+  sources:
+    - repoURL: https://github.com/prabhav001/docflow
+      targetRevision: main
+      path: deploy/helm/docflow
+      helm:
+        valueFiles:
+          - $values/apps/docflow/base-values.yaml
+          - $values/apps/docflow/envs/prod/values.yaml
+    - repoURL: https://github.com/prabhav001/gitops
+      targetRevision: main
+      ref: values
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: docflow
+  syncPolicy:
+    automated: { prune: true, selfHeal: true }
+    syncOptions: [CreateNamespace=true]
+    managedNamespaceMetadata:
+      labels:
+        pod-security.kubernetes.io/enforce: restricted

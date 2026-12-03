@@ -1,0 +1,3 @@
+# Shared across environments; the chart's own defaults live in the docflow repo.
+image:
+  registry: ghcr.io/prabhav001
